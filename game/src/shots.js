@@ -5,7 +5,7 @@ import { makeGame } from './game/session.js';
 import { newProfile, addToBucket } from './game/profile.js';
 import { newDay, toast } from './game/day.js';
 import { newLine, registerCatch, HOOK_X } from './game/fishing.js';
-import { SPECIES } from './data/species.js';
+import { SPECIES, GRADES } from './data/species.js';
 import { BOSSES } from './data/bosses.js';
 import { SPOTS } from './data/spots.js';
 import { makeRng, range } from './rng.js';
@@ -109,7 +109,8 @@ export function stageShot(name, seed) {
     seaAt(game, 12, 20, rng);
     game.line.phase = 'landed';
     game.line.t = 2;
-    game.line.landed = { entry: game.day.log[game.day.log.length - 1], species: hero, gradeName: 'Trophy' };
+    const entry = game.day.log[game.day.log.length - 1];
+    game.line.landed = { entry, species: hero, gradeName: GRADES[entry.grade].name };
     game.camDepth = 0;
     return game;
   }

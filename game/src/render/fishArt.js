@@ -327,6 +327,6 @@ export function drawFish(ctx, species, x, y, len, dir, wag, opts = {}) {
 
 /** Pixel length a fish of `cm` is drawn at: real size squeezed so minnows show and giants fit. */
 export function fishPixels(cm, big = false) {
-  const px = 26 + Math.sqrt(cm) * (big ? 22 : 10);
-  return Math.min(big ? 430 : 170, px);
+  const px = 26 + Math.sqrt(cm) * (big ? 26 : 10);
+  return Math.min(big ? 460 : 170, px);
 }

@@ -204,6 +204,36 @@ export function drawLogShop(ctx, profile, day, cursor, time, hits) {
     ctx.fillStyle = INK;
     ctx.fillText('No fish today. Tomorrow the worms will be fresher.', 56, 180);
   }
+  // What each link of the chain earned today, as bars, when the page has room.
+  const chartTop = 172 + rows.length * 24 + 16;
+  if (chartTop < 470) {
+    const byLink = [1, 2, 3, 4, 5, 6, 7].map((link) => day.log.filter((e) => e.link === link).reduce((s, e) => s + e.value, 0));
+    const top = Math.max(1, ...byLink);
+    const barH = 560 - chartTop - 40;
+    ctx.fillStyle = '#7a3a1a';
+    ctx.font = '800 13px Georgia, serif';
+    ctx.fillText('COINS BY FOOD-CHAIN LINK', 56, chartTop + 8);
+    byLink.forEach((v, i) => {
+      const bx = 70 + i * 76;
+      const h = (barH * v) / top;
+      const by = 560 - h;
+      const g = ctx.createLinearGradient(0, by, 0, 560);
+      g.addColorStop(0, '#e8a33c');
+      g.addColorStop(1, '#a0522d');
+      ctx.fillStyle = g;
+      ctx.fillRect(bx, by, 46, h);
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(bx, by, 46, h);
+      ctx.fillStyle = INK;
+      ctx.textAlign = 'center';
+      ctx.font = '700 11px Georgia, serif';
+      ctx.fillText(v ? fmt(v) : '-', bx + 23, by - 6);
+      ctx.font = '800 11px Georgia, serif';
+      ctx.fillText(`LINK ${i + 1}`, bx + 23, 578);
+      ctx.textAlign = 'left';
+    });
+  }
   ctx.fillStyle = 'rgba(122,58,26,0.12)';
   ctx.fillRect(46, 600, 570, 100);
   ctx.fillStyle = '#7a3a1a';
@@ -278,35 +308,47 @@ export function drawCodex(ctx, profile, time) {
   const found = Object.keys(profile.codex).length;
   const forms = Object.values(profile.codex).reduce((s, g) => s + g + 1, 0);
   ctx.fillText(`CODEX · ${found} / ${SPECIES.length} SPECIES · ${forms} / ${SPECIES.length * GRADES.length} FORMS · ${profile.bosses.length} / 9 BOSSES`, 640, 82);
-  const cw = 152;
-  const ch = 39;
+  // One column per spot (pier on the left, 1,000 m on the right), its 8 species down the column.
+  const cw = 76;
+  const ch = 66;
+  const x0 = 32;
+  const y0 = 128;
+  ctx.font = '800 11px Georgia, serif';
+  SPOTS.forEach((spot, c) => {
+    const x = x0 + c * cw;
+    ctx.fillStyle = c % 2 ? 'rgba(58,36,20,0.06)' : 'rgba(58,36,20,0.0)';
+    ctx.fillRect(x, y0 - 30, cw, ch * 8 + 30);
+    ctx.fillStyle = '#7a3a1a';
+    ctx.textAlign = 'center';
+    ctx.font = '900 13px Georgia, serif';
+    ctx.fillText(`${c + 1}`, x + cw / 2, y0 - 16);
+    ctx.font = '700 9px Georgia, serif';
+    ctx.fillText(`${spot.floor} m`, x + cw / 2, y0 - 4);
+  });
   SPECIES.forEach((s, i) => {
-    const col = s.spot % 8;
-    const row = Math.floor(s.spot / 8) * 8 + (s.id % 8);
-    const x = 32 + col * cw + (s.spot >= 8 ? 0 : 0);
-    const y = 96 + row * ch;
-    void i;
+    const x = x0 + s.spot * cw;
+    const y = y0 + (s.id % 8) * ch;
     const known = profile.codex[s.id] !== undefined;
-    ctx.fillStyle = known ? 'rgba(255,255,255,0.35)' : 'rgba(58,36,20,0.08)';
-    roundRect(ctx, x, y, cw - 6, ch - 4, 6);
+    ctx.fillStyle = known ? 'rgba(255,255,255,0.4)' : 'rgba(58,36,20,0.07)';
+    roundRect(ctx, x + 3, y + 3, cw - 6, ch - 6, 6);
     ctx.fill();
-    if (known) drawFish(ctx, s, x + 24, y + 17, 34, 1, time * 2 + i, {});
+    if (known) drawFish(ctx, s, x + cw / 2, y + 26, s.family === 'eel' ? 64 : 54, 1, time * 2 + i, { glow: s.colors.glow ? 0.4 : 0 });
     else {
-      ctx.globalAlpha = 0.25;
-      drawFish(ctx, { ...s, colors: { body: '#3a2414', back: '#3a2414', belly: '#3a2414', fin: '#3a2414', glow: null }, pattern: 'plain' }, x + 24, y + 17, 34, 1, 0, {});
+      ctx.globalAlpha = 0.22;
+      drawFish(ctx, { ...s, colors: { body: '#3a2414', back: '#3a2414', belly: '#3a2414', fin: '#3a2414', glow: null }, pattern: 'plain' }, x + cw / 2, y + 26, 50, 1, 0, {});
       ctx.globalAlpha = 1;
     }
-    ctx.textAlign = 'left';
+    ctx.textAlign = 'center';
     ctx.fillStyle = INK;
-    ctx.font = '700 10px Georgia, serif';
-    ctx.fillText(known ? s.name : '???', x + 46, y + 15, cw - 52);
-    ctx.font = '600 9px Georgia, serif';
-    ctx.fillText(known ? `${GRADES[profile.codex[s.id]].name} · L${s.tier} · ${SPOTS[s.spot].name}` : `L${s.tier} · ${SPOTS[s.spot].name}`, x + 46, y + 28, cw - 52);
+    ctx.font = '700 8.5px Georgia, serif';
+    ctx.fillText(known ? s.name : '? ? ?', x + cw / 2, y + 52, cw - 8);
+    ctx.font = '600 8px Georgia, serif';
+    ctx.fillText(known ? `${GRADES[profile.codex[s.id]].name} · L${s.tier}` : `link ${s.tier}`, x + cw / 2, y + 61, cw - 8);
   });
   ctx.textAlign = 'center';
   ctx.fillStyle = INK;
   ctx.font = '700 13px Georgia, serif';
-  ctx.fillText('Columns: spots 1–8 (top) and 9–16 (bottom) · each species comes in 6 grades: Fry, Small, Common, Large, Trophy, Record · C or Esc: back', 640, 712);
+  ctx.fillText('Columns: the 16 spots from the pier to 1,000 m · each species comes in 6 grades: Fry, Small, Common, Large, Trophy, Record · C or Esc: back', 640, 700);
 }
 
 export { W, H, SEA_BOTTOM_Y, PAPER };

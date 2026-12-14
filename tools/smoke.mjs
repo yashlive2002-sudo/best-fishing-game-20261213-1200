@@ -70,7 +70,7 @@ try {
       await key('Space', 'keyUp');
       if (i % 10 === 0) await snap('fight');
     }
-    if (s?.startsWith('Landed')) { console.log('landed:', s); await snap('landed'); await tap('Space'); break; }
+    if (s?.startsWith('Landed')) { console.log('landed:', s); await wait(900); await snap('landed'); await tap('Space'); break; }
     await wait(100);
   }
   console.log('fought:', fought, 'now:', await state());

@@ -6,9 +6,10 @@ import { drawSea } from './sea.js';
 import { drawSurface, drawBoat, drawAngler, drawRod, drawLine } from './boat.js';
 import { drawFish, fishPixels } from './fishArt.js';
 import { drawBanner, drawProgress, drawTiles, drawToasts } from './hud.js';
-import { drawBaitPanel, drawFightPanel, drawBiteCue, drawCatchCard, drawHint } from './panels.js';
+import { drawSidebar, drawStakes, drawBiteCue, drawCatchCard, drawHint } from './panels.js';
 import { currentRod } from '../game/profile.js';
 import { SPOTS } from '../data/spots.js';
+import { drawFightBubbles, drawRunSwirl, drawLineEntry, drawSplash } from './effects.js';
 
 function moodOf(line) {
   if (line.phase === 'landed') return 'joy';
@@ -61,24 +62,31 @@ export function drawSeaFrame(ctx, game, hits) {
     ctx.lineTo(tip.x, tip.y + 46);
     ctx.stroke();
   } else {
-    drawLine(ctx, tip, tip.x + (line.hookX - tip.x) * 0.35, hook, tension, line.shake, view, time);
+    const entryX = tip.x + (line.hookX - tip.x) * 0.35;
+    drawLine(ctx, tip, entryX, hook, tension, line.shake, view, time);
+    drawLineEntry(ctx, entryX, tension, time);
   }
   const big = line.fight?.actor ?? line.biter;
   if (big && line.phase !== 'landed') {
     const y = view.y(big.depth);
     const L = fishPixels(big.len, true) * (line.phase === 'approach' ? 0.85 : 1);
-    const tilt = line.fight ? (line.fight.mode === 'run' ? -0.12 : Math.sin(time * 20) * 0.1 * (line.fight.mode === 'shake' ? 1 : 0)) : 0;
-    drawFish(ctx, big.species, big.x - big.dir * L * 0.42, y, L, big.dir, big.phase, { glow: 0.9, hooked: !!line.fight, mouth: line.phase === 'bite' ? 1 : 0.3, tilt });
+    const f = line.fight;
+    const tilt = f ? (f.mode === 'run' ? -0.12 : Math.sin(time * 20) * 0.1 * (f.mode === 'shake' ? 1 : 0)) : 0;
+    const cx = big.x - big.dir * L * 0.42;
+    if (f && f.mode === 'run') drawRunSwirl(ctx, cx, y, L, big.dir, time);
+    drawFish(ctx, big.species, cx, y, L, big.dir, big.phase, { glow: 0.9, hooked: !!f, mouth: line.phase === 'bite' ? 1 : 0.3, tilt });
+    if (f) drawFightBubbles(ctx, cx, y, L, big.dir, time, Math.min(1, f.tension));
   }
+  if (line.phase === 'landing' && line.depth < 30) drawSplash(ctx, line.hookX, 1 - line.depth / 30, 90);
   drawSurface(ctx, time, sky.night);
   if (line.phase === 'bite') drawBiteCue(ctx, hook, Math.max(0, 1 - line.t / 0.95));
 
   drawBanner(ctx, day);
   drawProgress(ctx, profile, day, line.depth);
   drawTiles(ctx);
-  drawBaitPanel(ctx, profile, day, game.choices, game.choiceOffset, game.selected, line.phase !== 'ready' && !line.fight && line.bait, hits);
-  if (line.fight && line.phase === 'fight') drawFightPanel(ctx, line.fight, rod);
+  drawSidebar(ctx, profile, day, game.choices, game.choiceOffset, game.selected, line.phase === 'fight' ? line.fight : null, line.depth, hits);
+  if (line.phase === 'fight') drawStakes(ctx, line.fight, day.spot);
   drawToasts(ctx, day);
-  if (line.phase === 'landed' && line.landed) drawCatchCard(ctx, line.landed, time);
+  if (line.phase === 'landed' && line.landed) drawCatchCard(ctx, line.landed, line.t);
   else drawHint(ctx, hintFor(line, Math.min(rod.depth, 1000)));
 }

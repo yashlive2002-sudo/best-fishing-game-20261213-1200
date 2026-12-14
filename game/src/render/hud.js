@@ -150,20 +150,21 @@ export function drawToasts(ctx, day) {
   day.toasts.forEach((t, i) => {
     const a = Math.min(1, t.t * 4, (t.life - t.t) * 2);
     ctx.globalAlpha = Math.max(0, a);
-    const y = 286 + i * 58;
-    ctx.fillStyle = 'rgba(30,18,12,0.82)';
-    roundRect(ctx, 250, y, 560, 50, 10);
+    // Toasts hang in the sky, never over the water.
+    const y = 92 + i * 54;
+    ctx.fillStyle = 'rgba(30,18,12,0.85)';
+    roundRect(ctx, 588, y, 408, 48, 10);
     ctx.fill();
     ctx.strokeStyle = t.color;
     ctx.lineWidth = 2;
     ctx.stroke();
     ctx.textAlign = 'center';
     ctx.fillStyle = t.color;
-    ctx.font = '900 18px Georgia, serif';
-    ctx.fillText(t.text, 530, y + 22);
+    ctx.font = '900 16px Georgia, serif';
+    ctx.fillText(t.text, 792, y + 20, 392);
     ctx.fillStyle = CREAM;
-    ctx.font = '600 13px Georgia, serif';
-    ctx.fillText(t.sub, 530, y + 41);
+    ctx.font = '600 12px Georgia, serif';
+    ctx.fillText(t.sub, 792, y + 39, 392);
     ctx.globalAlpha = 1;
   });
 }
