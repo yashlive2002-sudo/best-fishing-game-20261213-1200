@@ -201,7 +201,7 @@ export function drawSidebar(ctx, profile, day, choices, offset, selected, fight,
   ctx.font = '900 12px Georgia, serif';
   ctx.fillText(`QUESTS ${profile.questsDone.length} / 40`, x + 12, qy);
   ctx.font = '600 11px Georgia, serif';
-  activeQuests(profile).slice(0, 3).forEach((q, i) => {
+  activeQuests(profile).slice(0, 2).forEach((q, i) => {
     const [done, need] = questProgress(q, profile, day);
     ctx.fillStyle = CREAM;
     ctx.fillText(`• ${q.text} (${Math.min(done, need)}/${need})`, x + 12, qy + 16 + i * 15, SIDE_W - 24);
@@ -326,13 +326,15 @@ export function drawCatchCard(ctx, landed, time) {
   ctx.fillText('SPACE / click to fish on', x + w / 2, y + h - 14);
 }
 
-/** A one-line hint along the bottom of the water for what to do next. */
-export function drawHint(ctx, text) {
-  ctx.textAlign = 'center';
-  ctx.font = '800 15px Georgia, serif';
-  ctx.lineWidth = 4;
-  ctx.strokeStyle = 'rgba(30,18,12,0.85)';
-  ctx.strokeText(text, 520, SEA_BOTTOM_Y - 14);
+/** What to do next, at the foot of the sidebar (never over the water): up to two short lines. */
+export function drawHint(ctx, lines) {
+  const x = PANEL_X + 12;
+  const y = SEA_BOTTOM_Y - 34;
+  ctx.fillStyle = 'rgba(255,211,107,0.14)';
+  roundRect(ctx, PANEL_X + 8, y - 15, SIDE_W - 16, 38, 7);
+  ctx.fill();
+  ctx.textAlign = 'left';
   ctx.fillStyle = CREAM;
-  ctx.fillText(text, 520, SEA_BOTTOM_Y - 14);
+  ctx.font = '800 12px Georgia, serif';
+  lines.slice(0, 2).forEach((text, i) => ctx.fillText(text, x, y + i * 16, SIDE_W - 24));
 }

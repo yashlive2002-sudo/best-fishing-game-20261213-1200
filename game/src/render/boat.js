@@ -74,6 +74,100 @@ export function drawBoat(ctx, time) {
 }
 
 /**
+ * Miso, the ship's ginger cat, on the bow. alert: 0 dozing, 1 watching the line, 2 wide-eyed
+ * (a bite or a big fish).
+ */
+export function drawCat(ctx, boat, alert, time) {
+  const x = boat.x - 40;
+  const y = boat.y - 30;
+  ctx.save();
+  ctx.strokeStyle = INK;
+  ctx.lineWidth = 2.2;
+  // Tail, swishing faster when alert.
+  ctx.strokeStyle = '#e08a3c';
+  ctx.lineWidth = 6;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(x - 14, y - 6);
+  ctx.quadraticCurveTo(x - 34, y - 10 + Math.sin(time * (2 + alert * 3)) * 8, x - 30, y - 34);
+  ctx.stroke();
+  ctx.lineWidth = 2.2;
+  ctx.strokeStyle = INK;
+  // Body.
+  ctx.fillStyle = '#e8944a';
+  ctx.beginPath();
+  ctx.ellipse(x, y - 14, 18, 14, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+  // Head, turned toward the line.
+  const hx = x + 12;
+  const hy = y - 34 - (alert > 1 ? 4 : 0);
+  ctx.beginPath();
+  ctx.moveTo(hx - 12, hy - 6);
+  ctx.lineTo(hx - 10, hy - 20);
+  ctx.lineTo(hx - 3, hy - 11);
+  ctx.moveTo(hx + 4, hy - 11);
+  ctx.lineTo(hx + 12, hy - 20);
+  ctx.lineTo(hx + 13, hy - 5);
+  ctx.fill();
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(hx, hy, 13, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+  // Stripes.
+  ctx.strokeStyle = '#b5652a';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(hx - 3, hy - 12); ctx.lineTo(hx - 1, hy - 7);
+  ctx.moveTo(hx + 3, hy - 12); ctx.lineTo(hx + 2, hy - 7);
+  ctx.stroke();
+  // Face.
+  ctx.fillStyle = INK;
+  ctx.strokeStyle = INK;
+  ctx.lineWidth = 1.8;
+  if (alert === 0) {
+    ctx.beginPath();
+    ctx.arc(hx - 5, hy - 1, 3, 0.1 * Math.PI, 0.9 * Math.PI);
+    ctx.moveTo(hx + 10, hy - 1);
+    ctx.arc(hx + 7, hy - 1, 3, 0.1 * Math.PI, 0.9 * Math.PI);
+    ctx.stroke();
+  } else {
+    const r = alert > 1 ? 3.6 : 2.6;
+    ctx.fillStyle = '#fff';
+    ctx.beginPath();
+    ctx.arc(hx - 5, hy - 1, r + 1, 0, Math.PI * 2);
+    ctx.arc(hx + 7, hy - 1, r + 1, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = INK;
+    ctx.beginPath();
+    ctx.arc(hx - 4, hy - 1, r * 0.6, 0, Math.PI * 2);
+    ctx.arc(hx + 8, hy - 1, r * 0.6, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.fillStyle = '#e27a8a';
+  ctx.beginPath();
+  ctx.moveTo(hx, hy + 4);
+  ctx.lineTo(hx + 3, hy + 4);
+  ctx.lineTo(hx + 1.5, hy + 6);
+  ctx.fill();
+  ctx.beginPath();
+  ctx.moveTo(hx + 1.5, hy + 6);
+  ctx.quadraticCurveTo(hx - 2, hy + (alert > 1 ? 11 : 9), hx - 4, hy + 7);
+  ctx.moveTo(hx + 1.5, hy + 6);
+  ctx.quadraticCurveTo(hx + 5, hy + (alert > 1 ? 11 : 9), hx + 7, hy + 7);
+  ctx.stroke();
+  // Whiskers.
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(hx + 10, hy + 4); ctx.lineTo(hx + 22, hy + 1);
+  ctx.moveTo(hx + 10, hy + 6); ctx.lineTo(hx + 22, hy + 7);
+  ctx.moveTo(hx - 8, hy + 4); ctx.lineTo(hx - 19, hy + 1);
+  ctx.stroke();
+  ctx.restore();
+}
+
+/**
  * Pip the angler, sitting in the stern. mood: calm, strain, joy, shock, sleepy.
  * lean: -1..1 leans with the rod. Returns the hands' position.
  */

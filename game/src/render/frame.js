@@ -4,7 +4,7 @@ import { makeView, SURFACE_Y } from './view.js';
 import { drawSky, skyColors, sunPosition } from './sky.js';
 import { drawBackdrop, drawGlitter, drawBossShadow } from './backdrop.js';
 import { drawSea } from './sea.js';
-import { drawSurface, drawBoat, drawAngler, drawRod, drawLine } from './boat.js';
+import { drawSurface, drawBoat, drawAngler, drawRod, drawLine, drawCat } from './boat.js';
 import { drawFish, fishPixels } from './fishArt.js';
 import { drawBanner, drawProgress, drawTiles, drawToasts } from './hud.js';
 import { drawSidebar, drawStakes, drawBiteCue, drawCatchCard, drawHint } from './panels.js';
@@ -20,16 +20,25 @@ function moodOf(line) {
   return 'calm';
 }
 
+/** How wide-eyed Miso the cat is: 0 dozing, 1 watching, 2 a bite or a big pull. */
+function catAlert(line) {
+  if (line.phase === 'ready') return 0;
+  if (line.phase === 'bite' || line.phase === 'approach' || line.phase === 'landed') return 2;
+  if (line.phase === 'fight') return line.fight.tension > 0.7 ? 2 : 1;
+  return 1;
+}
+
+/** The two-line hint for the line's phase. */
 function hintFor(line, maxDepth) {
   switch (line.phase) {
-    case 'ready': return 'Pick a bait (1 2 3), then SPACE to cast  ·  M chart  ·  C codex  ·  L end the day';
+    case 'ready': return ['1 2 3 pick bait · SPACE cast', 'M chart · C codex · L end the day'];
     case 'sinking':
-    case 'waiting': return line.depth >= maxDepth - 1
-      ? `Rod limit ${Math.round(maxDepth)} m  ·  W raise  ·  R reel in  ·  wait for a bite`
-      : 'Hold SPACE to sink  ·  W raise  ·  R reel in  ·  wait in the REACH band for a bite';
-    case 'approach': return 'Something is coming... wait for it';
-    case 'fight': return 'Hold SPACE/mouse to reel  ·  A/D lean against the run  ·  keep TENSION green';
-    default: return '';
+    case 'waiting': return [line.depth >= maxDepth - 1 ? `Rod limit ${Math.round(maxDepth)} m: wait for a bite` : 'Hold SPACE to sink into REACH', 'W raise · R reel in · C codex'];
+    case 'approach': return ['Something is coming...', 'wait for BITE!, then SPACE'];
+    case 'bite': return ['BITE! Press SPACE now', 'to set the hook'];
+    case 'fight': return ['Hold SPACE / mouse to reel', 'A D lean against the run'];
+    case 'landing': return ['Up it comes...', ''];
+    default: return ['', ''];
   }
 }
 
@@ -55,6 +64,7 @@ export function drawSeaFrame(ctx, game, hits) {
   const rod = currentRod(profile);
   const boat = drawBoat(ctx, time);
   const lean = line.fight ? line.fight.angle : 0;
+  drawCat(ctx, boat, catAlert(line), time);
   const hands = drawAngler(ctx, boat, moodOf(line), lean, time);
   const tension = line.fight ? line.fight.tension : line.phase === 'bite' ? 0.5 : 0.15;
   const tip = drawRod(ctx, hands, line.phase === 'ready' ? 0 : tension, hook);
