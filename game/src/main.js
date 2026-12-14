@@ -7,7 +7,9 @@ import { loadProfile, saveProfile, newProfile } from './game/profile.js';
 import { newDay, DAY_END, toast } from './game/day.js';
 import { newLine, updateLine, cast } from './game/fishing.js';
 import { makeGame, baitKey, refreshChoices } from './game/session.js';
-import { SPOTS } from './data/spots.js';
+import { SPOTS, periodAt } from './data/spots.js';
+import { forecastBait } from './game/foodchain.js';
+import { currentRod } from './game/profile.js';
 import { RODS, BAITS } from './data/gear.js';
 import { drawSeaFrame } from './render/frame.js';
 import { drawTitle, drawChart, drawLogShop, drawCodex } from './render/screens.js';
@@ -151,7 +153,13 @@ export function step(game, input, dt) {
       if (p.has('b3')) selectBait(game, game.choiceOffset + 2);
       if (p.has('more') && game.choices.length > 3) game.choiceOffset = (game.choiceOffset + 3) % game.choices.length;
       if (line.phase === 'ready') {
-        if (p.has('chart')) { game.screen = 'chart'; game.chartCursor = game.profile.spot; break; }
+        if (p.has('chart')) {
+          // Open the chart on where the picked bait has takers, if not here.
+          const f = forecastBait(game.selected, game.day.spot, periodAt(game.day.clock), currentRod(game.profile));
+          game.screen = 'chart';
+          game.chartCursor = f.prey === 0 && f.suggest !== null ? f.suggest : game.profile.spot;
+          break;
+        }
         if (p.has('codex')) { game.screen = 'codex'; break; }
         if (p.has('log') || game.day.clock >= DAY_END) { endDay(game); break; }
         if (p.has('strike') && line.t > 0.25) {
@@ -166,7 +174,11 @@ export function step(game, input, dt) {
       if (line.phase === 'fight' && input.reel) reelTick(dt, line.fight.tension);
       game.camDepth = lerp(game.camDepth, line.depth, Math.min(1, dt * 5));
       if ((line.phase === 'waiting' || line.phase === 'sinking') && game.day.clock >= DAY_END) {
-        toast(game.day, 'Night falls: reel in to sell the day', 'R reel in', '#ffd36b');
+        // Nine o'clock: the line comes in by itself and the day goes to the log.
+        toast(game.day, 'Nine o’clock: reeling in to sell the day', 'The catch log and the shop are next', '#ffd36b');
+        line.phase = 'recall';
+        line.reason = 'recall';
+        line.t = 0;
       }
       break;
     }

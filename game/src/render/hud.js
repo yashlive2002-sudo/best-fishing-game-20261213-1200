@@ -40,8 +40,8 @@ export function drawBanner(ctx, day) {
   ctx.fillText('BAIT CHAIN', 16, 21);
   ctx.textAlign = 'center';
   ctx.fillStyle = CREAM;
-  ctx.font = '800 19px Georgia, serif';
-  ctx.fillText('EVERY CATCH BECOMES THE NEXT BAIT  →  climb 7 links to the 1,000 m sea lord', 640, 21);
+  ctx.font = '800 21px Georgia, serif';
+  ctx.fillText('EVERY CATCH BECOMES THE NEXT BAIT → 7 links down to 1,000 m', 630, 21, 760);
   if (day) {
     ctx.textAlign = 'right';
     ctx.fillStyle = GOLD;

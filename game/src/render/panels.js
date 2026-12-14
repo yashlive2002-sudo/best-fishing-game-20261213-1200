@@ -80,8 +80,8 @@ function drawFightCard(ctx, fight) {
   ctx.fillStyle = fight.tension > 1 ? RED : fight.tension > 0.9 ? '#ffb347' : fight.tension < 0.12 ? '#9ab' : GREEN;
   ctx.fillRect(bx, by + 5, (bw * Math.min(1.2, fight.tension)) / 1.2, 10);
   ctx.fillStyle = CREAM;
-  ctx.font = '900 17px Georgia, serif';
-  ctx.fillText(`TENSION ${Math.round(fight.tension * 100)}%`, bx, by + 39);
+  ctx.font = '900 20px Georgia, serif';
+  ctx.fillText(`TENSION ${Math.round(fight.tension * 100)}%`, bx, by + 40);
   ctx.textAlign = 'right';
   ctx.font = '800 11px Georgia, serif';
   ctx.fillStyle = fight.danger > 0 ? RED : 'rgba(255,241,214,0.75)';
@@ -168,15 +168,15 @@ export function drawSidebar(ctx, profile, day, choices, offset, selected, fight,
     ctx.font = '900 18px Georgia, serif';
     ctx.fillText(`${i + 1}`, x + 18, cy + 21);
     if (bait.live && SPECIES[bait.speciesId]) drawFish(ctx, SPECIES[bait.speciesId], x + 52, cy + 15, 36, 1, 0, {});
-    ctx.font = '800 13px Georgia, serif';
+    ctx.font = '800 14px Georgia, serif';
     ctx.fillStyle = CREAM;
     const name = bait.live ? `${bait.name.replace('Live ', '')} ${bait.length}cm` : `${bait.name}${bait.count && bait.count < 90 ? ` x${bait.count}` : ''}`;
     ctx.fillText(name, x + (bait.live ? 74 : 34), cy + 20, cw - (bait.live ? 70 : 30));
     const f = forecastBait(bait, day.spot, period, rod);
     ctx.fillStyle = bait.live ? GOLD : 'rgba(255,241,214,0.8)';
-    ctx.font = '800 11px Georgia, serif';
+    ctx.font = '800 12px Georgia, serif';
     ctx.fillText(`${bait.live ? 'LIVE BAIT' : 'SHOP BAIT'} · feeds LINK ${f.link}`, x + 18, cy + 37);
-    ctx.font = '700 12px Georgia, serif';
+    ctx.font = '800 13.5px Georgia, serif';
     if (f.prey === 0) {
       ctx.fillStyle = '#ffb38a';
       ctx.fillText('No takers at this spot', x + 18, cy + 57);
@@ -186,12 +186,14 @@ export function drawSidebar(ctx, profile, day, choices, offset, selected, fight,
     }
     ctx.fillStyle = CREAM;
     ctx.fillText(`REACH  ${f.depthMin}–${f.depthMax} m`, x + 18, cy + 55);
-    ctx.fillText(`PREY  ${f.sizeMin}–${f.sizeMax} cm · ${f.active}/${f.prey} feeding`, x + 18, cy + 72);
+    ctx.fillText(`PREY  ${f.sizeMin}–${f.sizeMax} cm · ${f.active}/${f.prey} feed`, x + 18, cy + 72, cw - 16);
     ctx.fillStyle = riskColor(f.risk);
-    ctx.fillText(`SNAP RISK ${Math.round(f.risk * 100)}%`, x + 18, cy + 90);
+    ctx.font = '900 14px Georgia, serif';
+    ctx.fillText(`SNAP ${Math.round(f.risk * 100)}%`, x + 18, cy + 91);
     ctx.fillStyle = GOLD;
     ctx.textAlign = 'right';
-    ctx.fillText(f.boss ? `BOSS: ${f.boss.name}` : `~${fmt(f.worth)} coins`, x + cw + 4, cy + 90);
+    ctx.font = '800 13px Georgia, serif';
+    ctx.fillText(f.boss ? `BOSS ${f.boss.name}` : `~${fmt(f.worth)} coins`, x + cw + 4, cy + 91);
     ctx.textAlign = 'left';
   }
   const qy = y0 + 34 + 3 * 108 + 14;
@@ -225,13 +227,13 @@ export function drawStakes(ctx, fight, spotIndex) {
   ctx.stroke();
   ctx.textAlign = 'left';
   ctx.fillStyle = GREEN;
-  ctx.font = '900 15px Georgia, serif';
-  ctx.fillText(`LAND IT = +${fmt(worth)} coins · fills LINK ${s.tier} of 7`, x + 12, y + 22, 384);
+  ctx.font = '900 18px Georgia, serif';
+  ctx.fillText(`LAND IT = +${fmt(worth)} coins · LINK ${s.tier} of 7`, x + 12, y + 24, 384);
   ctx.fillStyle = CREAM;
-  ctx.font = '700 12px Georgia, serif';
+  ctx.font = '700 13px Georgia, serif';
   const then = s.tier >= 7 ? 'the top of the chain: nothing eats it'
-    : boss ? `then it is bait for ${next.length} link-${s.tier + 1} fish here, BOSS ${boss.name} ${boss.avgLen} cm`
-      : next.length ? `then it is bait for ${next.length} link-${s.tier + 1} fish here` : `then it is bait for link-${s.tier + 1} fish deeper down`;
+    : boss ? `→ then live bait for ${next.length} link-${s.tier + 1} fish here, BOSS ${boss.name} too`
+      : next.length ? `→ then live bait for ${next.length} link-${s.tier + 1} fish here` : `→ then live bait for link-${s.tier + 1} fish deeper down`;
   ctx.fillText(then, x + 12, y + 44, 384);
 }
 

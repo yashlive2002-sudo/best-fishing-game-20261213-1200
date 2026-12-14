@@ -26,6 +26,12 @@ export function skyColors(minutes) {
   return { top: mix(a.top, b.top, t), mid: mix(a.mid, b.mid, t), low: mix(a.low, b.low, t), night: clamp((h - 19.5) / 1.5, 0, 1) };
 }
 
+/** The sun on its arc from east (05:00) to west (21:00). */
+export function sunPosition(minutes) {
+  const arc = clamp((minutes / 60 - 5) / 16, 0, 1);
+  return { x: lerp(1180, 120, arc), y: SURFACE_Y - 30 - Math.sin(arc * Math.PI) * 120 };
+}
+
 function cloud(ctx, x, y, s, color) {
   ctx.fillStyle = color;
   ctx.beginPath();
@@ -44,11 +50,7 @@ export function drawSky(ctx, minutes, time) {
   ctx.fillStyle = g;
   ctx.fillRect(0, 0, W, SURFACE_Y);
 
-  // Sun (or moon) on an arc from east to west through the day.
-  const h = minutes / 60;
-  const arc = clamp((h - 5) / 16, 0, 1);
-  const sx = lerp(1180, 120, arc);
-  const sy = SURFACE_Y - 30 - Math.sin(arc * Math.PI) * 120;
+  const { x: sx, y: sy } = sunPosition(minutes);
   if (c.night < 0.7) {
     const sun = ctx.createRadialGradient(sx, sy, 6, sx, sy, 90);
     sun.addColorStop(0, 'rgba(255,245,200,0.95)');

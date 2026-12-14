@@ -232,6 +232,10 @@ export function drawFish(ctx, species, x, y, len, dir, wag, opts = {}) {
   ctx.strokeStyle = OUTLINE;
   ctx.stroke();
 
+  if (opts.silhouette) {
+    ctx.restore();
+    return;
+  }
   if (family === 'puffer') {
     ctx.strokeStyle = OUTLINE;
     for (let i = 0; i < 14; i += 1) {

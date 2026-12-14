@@ -1,7 +1,8 @@
 // One frame at sea, back to front: sky, water and seabed, the fish around the hook, the boat and
 // Pip, the rod and line, then the frame (banner, progress, tiles) and the panels on top.
 import { makeView, SURFACE_Y } from './view.js';
-import { drawSky, skyColors } from './sky.js';
+import { drawSky, skyColors, sunPosition } from './sky.js';
+import { drawBackdrop, drawGlitter, drawBossShadow } from './backdrop.js';
 import { drawSea } from './sea.js';
 import { drawSurface, drawBoat, drawAngler, drawRod, drawLine } from './boat.js';
 import { drawFish, fishPixels } from './fishArt.js';
@@ -39,6 +40,9 @@ export function drawSeaFrame(ctx, game, hits) {
   const sky = skyColors(day.clock);
   drawSky(ctx, day.clock, time);
   drawSea(ctx, view, day.spot, time, sky.night);
+  drawBackdrop(ctx, view, day.spot, time, sky.night);
+  if (line.phase === 'waiting' || line.phase === 'sinking') drawBossShadow(ctx, view, day.spot, time);
+  drawGlitter(ctx, sunPosition(day.clock).x, time, 1 - sky.night);
 
   // Ambient fish, then the fish on the line.
   for (const a of line.actors) {
