@@ -1,7 +1,8 @@
 ﻿// Plays whole days with the game's own rules and a simple bot, to check the loop and the balance:
 // it picks the deepest bait with takers, sinks into the reach band, strikes on the bite, and fights
-// by reeling in the green, leaning against runs and easing off on shakes.
-//   node tools/simulate.mjs [days] [seed]
+// by reeling in the green, leaning against runs and easing off on shakes. With `mash` it just
+// holds the reel down the whole fight, to show what not reading the fish costs.
+//   node tools/simulate.mjs [days] [seed] [read|mash]
 import { newProfile, baitChoices, currentRod } from '../game/src/game/profile.js';
 import { newDay, DAY_END } from '../game/src/game/day.js';
 import { newLine, updateLine, cast } from '../game/src/game/fishing.js';
@@ -12,6 +13,7 @@ import { makeRng } from '../game/src/rng.js';
 
 const days = Number(process.argv[2] ?? 5);
 const rng = makeRng(Number(process.argv[3] ?? 7));
+const mash = process.argv[4] === 'mash';
 const profile = newProfile();
 const dt = 1 / 30;
 
@@ -53,8 +55,8 @@ for (let d = 0; d < days; d += 1) {
       if (line.t > 0.3) input.pressed.add('strike');
     } else if (line.phase === 'fight') {
       const f = line.fight;
-      input.steer = f.mode === 'run' ? -f.runDir : 0;
-      input.reel = f.mode === 'shake' ? f.tension < 0.45 : f.tension < 0.88;
+      input.steer = mash ? 0 : f.mode === 'run' ? -f.runDir : 0;
+      input.reel = mash || (f.mode === 'shake' ? f.tension < 0.45 : f.tension < 0.88);
     } else if (line.phase === 'landed') {
       input.pressed.add('confirm');
     }

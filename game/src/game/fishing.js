@@ -124,7 +124,8 @@ export function tensionTarget(f, rod, reeling, angle, t) {
     pull *= against > 0 ? 1 - 0.42 * against : 1 + 0.38 * -against;
   }
   pull *= reeling ? 1 : 0.28;
-  return (pull * 1.2) / rod.strength;
+  // Deeper links pull harder for their rod: link 1 forgives a careless reel, link 7 does not.
+  return (pull * (1.25 + 0.08 * f.species.tier)) / rod.strength;
 }
 
 function updateFight(line, profile, day, input, dt, rng, events) {
@@ -172,7 +173,7 @@ function updateFight(line, profile, day, input, dt, rng, events) {
       endLine(line, 'snapped');
       return;
     }
-  } else f.danger = Math.max(0, f.danger - dt * 2);
+  } else f.danger = Math.max(0, f.danger - dt * 1.2);
   if (f.tension < 0.1) {
     f.slack += dt;
     if (f.slack > SLACK_AFTER) {
