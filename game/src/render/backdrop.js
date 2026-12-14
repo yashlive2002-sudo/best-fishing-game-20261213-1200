@@ -44,8 +44,46 @@ function drawSchool(ctx, cx, cy, time, color) {
   ctx.restore();
 }
 
-/** Far life in the water: schools, and the boss's shadow near the spot's floor. */
+/** Rock walls fading into the haze at both sides of the deep window, with a few glowing tips. */
+function drawWalls(ctx, view, spotIndex, time) {
+  const top = view.breakBottom;
+  const bottom = view.y(view.windowBottom) + 10;
+  const sides = [
+    { edge: 52, dir: 1, reach: 150 },
+    { edge: 1002, dir: -1, reach: 170 },
+  ];
+  for (const [layer, alpha] of [[1.0, 0.22], [0.6, 0.4]]) {
+    for (const s of sides) {
+      ctx.fillStyle = `rgba(14,18,40,${alpha})`;
+      ctx.beginPath();
+      ctx.moveTo(s.edge, top);
+      for (let y = top; y <= bottom; y += 24) {
+        const k = (y + spotIndex * 37 + layer * 90) * 0.021;
+        const w = s.reach * layer * (0.55 + 0.3 * Math.sin(k) + 0.15 * Math.sin(k * 2.7));
+        ctx.lineTo(s.edge + s.dir * w, y);
+      }
+      ctx.lineTo(s.edge, bottom);
+      ctx.closePath();
+      ctx.fill();
+    }
+  }
+  ctx.fillStyle = 'rgba(255,200,120,0.75)';
+  for (let i = 0; i < 6; i += 1) {
+    const s = sides[i % 2];
+    const y = top + 40 + i * 55;
+    const k = (y + spotIndex * 37 + 0.6 * 90) * 0.021;
+    const w = s.reach * 0.6 * (0.55 + 0.3 * Math.sin(k) + 0.15 * Math.sin(k * 2.7));
+    ctx.globalAlpha = 0.5 + 0.4 * Math.sin(time * 2 + i);
+    ctx.beginPath();
+    ctx.arc(s.edge + s.dir * (w - 4), y, 3, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+}
+
+/** Far life in the water: rock walls in the deep, drifting schools. */
 export function drawBackdrop(ctx, view, spotIndex, time, night) {
+  if (view.folded) drawWalls(ctx, view, spotIndex, time);
   const deep = spotIndex / 15;
   const haze = `rgba(${Math.round(20 + 30 * (1 - deep))},${Math.round(40 + 60 * (1 - deep))},${Math.round(70 + 40 * (1 - deep))},${0.35 - night * 0.1})`;
   const drift = (time * 14) % (W + 400);
