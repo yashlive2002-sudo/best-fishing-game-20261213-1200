@@ -77,7 +77,35 @@ export function reelTick(dt, tension) {
   }
 }
 
+let waves = null;
+/** The sea under everything: a soft looped wash of filtered noise that swells and falls. */
+export function startWaves() {
+  const a = audio();
+  if (!a || waves) return;
+  const seconds = 4;
+  const buffer = a.createBuffer(1, a.sampleRate * seconds, a.sampleRate);
+  const data = buffer.getChannelData(0);
+  let last = 0;
+  for (let i = 0; i < data.length; i += 1) {
+    const swell = 0.5 - 0.5 * Math.cos((i / data.length) * Math.PI * 2);
+    last = last * 0.985 + (Math.random() * 2 - 1) * 0.015;
+    data[i] = last * (0.4 + swell) * 6;
+  }
+  const src = a.createBufferSource();
+  const filter = a.createBiquadFilter();
+  const gain = a.createGain();
+  src.buffer = buffer;
+  src.loop = true;
+  filter.type = 'lowpass';
+  filter.frequency.value = 700;
+  gain.gain.value = muted ? 0 : 0.18;
+  src.connect(filter).connect(gain).connect(a.destination);
+  src.start();
+  waves = gain;
+}
+
 export function toggleMute() {
   muted = !muted;
+  if (waves) waves.gain.value = muted ? 0 : 0.18;
   return muted;
 }

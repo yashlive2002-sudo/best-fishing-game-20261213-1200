@@ -68,7 +68,20 @@ export function drawSeaFrame(ctx, game, hits) {
   const hands = drawAngler(ctx, boat, moodOf(line), lean, time);
   const tension = line.fight ? line.fight.tension : line.phase === 'bite' ? 0.5 : 0.15;
   const tip = drawRod(ctx, hands, line.phase === 'ready' ? 0 : tension, hook);
-  if (line.phase === 'ready') {
+  if (line.phase === 'recall' && line.reason === 'snapped') {
+    // The broken line whips back and hangs loose from the rod tip.
+    const k = Math.min(1, line.t / 0.6);
+    ctx.strokeStyle = 'rgba(255,120,90,0.9)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(tip.x, tip.y);
+    for (let i = 1; i <= 12; i += 1) {
+      const s = i / 12;
+      const whip = Math.sin(s * 9 + line.t * 25) * 26 * (1 - k) * s;
+      ctx.lineTo(tip.x + whip + s * 40 * (1 - k), tip.y + s * (60 + 50 * k));
+    }
+    ctx.stroke();
+  } else if (line.phase === 'ready') {
     ctx.strokeStyle = 'rgba(255,240,210,0.8)';
     ctx.lineWidth = 1.5;
     ctx.beginPath();

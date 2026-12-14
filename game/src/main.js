@@ -18,7 +18,7 @@ import { drawSea } from './render/sea.js';
 import { makeView } from './render/view.js';
 import { drawSurface, drawBoat, drawAngler } from './render/boat.js';
 import { drawBanner, drawTiles } from './render/hud.js';
-import { play, reelTick, toggleMute } from './audio.js';
+import { play, reelTick, toggleMute, startWaves } from './audio.js';
 import { stageShot } from './shots.js';
 
 const canvas = document.getElementById('game');
@@ -111,7 +111,11 @@ export function step(game, input, dt) {
       if (p.has('new')) {
         game.profile = newProfile();
         Object.assign(game, makeGame(game.profile), { screen: 'sea' });
-      } else if (p.has('strike') || p.has('confirm') || p.has('click')) game.screen = 'sea';
+        startWaves();
+      } else if (p.has('strike') || p.has('confirm') || p.has('click')) {
+        game.screen = 'sea';
+        startWaves();
+      }
       break;
     case 'chart': {
       if (p.has('left') || p.has('up')) game.chartCursor = Math.max(0, game.chartCursor - 1);
