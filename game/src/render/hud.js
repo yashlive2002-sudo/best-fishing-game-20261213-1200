@@ -9,6 +9,7 @@ import { BOSSES } from '../data/bosses.js';
 import { QUESTS } from '../data/quests.js';
 import { clockText, dayPeriod } from '../game/day.js';
 import { drawFish } from './fishArt.js';
+import { spotFish } from '../game/foodchain.js';
 
 export const GOLD = '#ffd36b';
 export const CREAM = '#fff1d6';
@@ -70,7 +71,7 @@ function chip(ctx, x, w, label, value) {
 /** The progress strip under the banner. */
 export function drawProgress(ctx, profile, day, depth) {
   // Depth gauge.
-  chip(ctx, 8, 232, 'DEPTH OF HOOK', `${fmt(depth)} m / ${fmt(MAX_DEPTH)} m`);
+  chip(ctx, 8, 232, `HOOK DEPTH · ROD REACHES ${RODS[profile.rod].depth} m`, `${fmt(depth)} m / ${fmt(MAX_DEPTH)} m`);
   ctx.fillStyle = 'rgba(255,255,255,0.15)';
   ctx.fillRect(150, 66, 82, 7);
   ctx.fillStyle = GOLD;
@@ -104,7 +105,10 @@ export function drawProgress(ctx, profile, day, depth) {
   chip(ctx, 628, 150, 'CODEX', `${Object.keys(profile.codex).length} / ${SPECIES.length} species`);
   chip(ctx, 786, 190, "TODAY'S CATCH WORTH", `${fmt(day.worth)} coins · ${day.log.length} fish`);
   const spot = SPOTS[day.spot];
-  chip(ctx, 984, 288, `SPOT ${day.spot + 1} OF 16 · ${RODS[profile.rod].name.toUpperCase()} ROD ${RODS[profile.rod].depth} m`, `${spot.name} · ${spot.top}–${spot.floor} m`);
+  const period = dayPeriod(day);
+  const here = spotFish(day.spot);
+  const feeding = here.filter((f) => f.periods & period).length;
+  chip(ctx, 984, 288, `SPOT ${day.spot + 1}/16 · ${PERIOD_NAMES[period].toUpperCase()}: ${feeding} OF ${here.length} KINDS FEEDING`, `${spot.name} · ${spot.top}–${spot.floor} m`);
 }
 
 export const TILES = [

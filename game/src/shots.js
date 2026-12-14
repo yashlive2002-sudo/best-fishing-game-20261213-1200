@@ -100,6 +100,30 @@ export function stageShot(name, seed) {
     game.screen = 'codex';
     return game;
   }
+  if (name === 'bite') {
+    // Dawn of the same day at Kelp Shelf: a live link-1 bait at 64 m, and a link-2 fish takes it.
+    game.day = newDay(game.profile);
+    game.profile.bucket = [];
+    const first = inSpot(0, 1)[1];
+    land(game, first, Math.round(first.avgLen * 1.1), 14, 'Red Worm', 5 * 60 + 40);
+    game.screen = 'sea';
+    game.day.clock = 6 * 60 + 52;
+    seaAt(game, 3, 64, rng);
+    const prey = inSpot(3, 2).find((s) => s.depthMin <= 64 && s.depthMax >= 64) ?? inSpot(3, 2)[0];
+    game.line.bait = game.profile.bucket.find((b) => b.speciesId === first.id) ?? { name: `Live ${first.name}`, tier: 1 };
+    game.line.phase = 'bite';
+    game.line.t = 0.25;
+    game.line.depth = 64;
+    const biter = { species: prey, role: 'biter', dir: -1, len: Math.round(prey.avgLen * 1.2), x: HOOK_X + 18, depth: 64, speed: 0, phase: 1.1 };
+    game.line.biter = biter;
+    game.line.actors.push(biter);
+    game.camDepth = 64;
+    game.day.toasts = [];
+    const e = game.day.log[0];
+    toast(game.day, `${e.name.toUpperCase()} ${e.len} cm = +${e.value} coins · LINK 1`, 'On the hook as live bait: link-2 fish want it', '#ffd36b', 9);
+    game.day.toasts[0].t = 1;
+    return game;
+  }
   game.screen = 'sea';
   game.day.clock = 17 * 60 + 40;
   seaAt(game, 12, 640, rng);
