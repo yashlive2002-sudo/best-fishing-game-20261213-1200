@@ -124,7 +124,7 @@ export function step(game, input, dt) {
         const i = Number(action.slice(5));
         if (game.chartCursor === i) sailTo(game, i);
         else game.chartCursor = i;
-      } else if (p.has('strike') || p.has('confirm')) sailTo(game, game.chartCursor);
+      } else if ((p.has('strike') && !p.has('click')) || p.has('confirm')) sailTo(game, game.chartCursor);
       if (p.has('back') || p.has('chart')) game.screen = 'sea';
       break;
     }
@@ -136,11 +136,12 @@ export function step(game, input, dt) {
       if (p.has('down')) game.shopCursor = Math.min(12 + BAITS.length - 1, game.shopCursor + 1);
       if (p.has('left') && game.shopCursor >= 12) game.shopCursor -= 12;
       if (p.has('right') && game.shopCursor < 12) game.shopCursor += 12;
-      if (action?.startsWith('shop:')) {
+      if (action === 'nextday') startNextDay(game);
+      else if (action?.startsWith('shop:')) {
         game.shopCursor = Number(action.slice(5));
         buy(game, game.shopCursor);
       } else if (p.has('confirm')) buy(game, game.shopCursor);
-      else if (p.has('strike')) startNextDay(game);
+      else if (p.has('strike') && !p.has('click')) startNextDay(game);
       break;
     }
     case 'sea': {

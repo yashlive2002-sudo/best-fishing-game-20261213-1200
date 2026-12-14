@@ -297,6 +297,7 @@ export function drawLogShop(ctx, profile, day, cursor, time, hits) {
   ctx.globalAlpha = 0.6 + 0.4 * Math.sin(time * 4);
   ctx.fillText(`SPACE: sail out on Day ${day.number + 1}`, 810, 694);
   ctx.globalAlpha = 1;
+  if (hits) hits.push({ x: 650, y: 672, w: 320, h: 32, action: 'nextday' });
   ctx.textAlign = 'left';
 }
 
