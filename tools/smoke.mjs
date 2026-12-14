@@ -88,6 +88,13 @@ try {
   await tap('KeyL');
   await wait(300);
   await snap('log');
+  console.log('log:', await state());
+  // Shop: move to a bait pack and buy it, then sail out on the next day.
+  await tap('ArrowRight');
+  await tap('Enter');
+  await tap('Space');
+  await wait(400);
+  await snap('day2');
   console.log('final:', await state());
   console.log(errors.length ? `ERRORS:\n${errors.join('\n')}` : 'no page errors');
 } finally {

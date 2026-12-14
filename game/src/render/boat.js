@@ -281,8 +281,8 @@ export function drawAngler(ctx, boat, mood, lean, time) {
 
 /** The rod from the hands, bent toward the hook by `bend` (0..1.2). Returns the tip. */
 export function drawRod(ctx, hands, bend, toward) {
-  const len = 190;
-  const baseAngle = -0.78;
+  const len = 175;
+  const baseAngle = -0.6;
   const pullAngle = Math.atan2(toward.y - hands.y, toward.x - hands.x);
   const k = clamp(bend, 0, 1.2) * 0.55;
   const tipAngle = baseAngle + (pullAngle - baseAngle) * k;
