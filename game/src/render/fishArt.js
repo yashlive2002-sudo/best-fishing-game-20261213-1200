@@ -67,6 +67,24 @@ function tailPath(ctx, family, L, wag) {
   ctx.restore();
 }
 
+/** Thin rays fanning through the tail, drawn while the tail path is still current. */
+function finRays(ctx, baseX, wag, L, family) {
+  const h = DEPTH[family] * L;
+  ctx.save();
+  ctx.clip();
+  ctx.translate(baseX, 0);
+  ctx.rotate(Math.sin(wag) * 0.28);
+  ctx.strokeStyle = 'rgba(42,26,20,0.35)';
+  ctx.lineWidth = Math.max(0.8, L / 220);
+  for (let i = -3; i <= 3; i += 1) {
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(-L * 0.22, (i / 3) * h * 1.6);
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
 function finPaths(ctx, family, L, wag, colors) {
   const h = DEPTH[family] * L;
   ctx.fillStyle = colors.fin;
@@ -201,6 +219,12 @@ export function drawFish(ctx, species, x, y, len, dir, wag, opts = {}) {
     tailPath(ctx, family, L, wag);
     ctx.fillStyle = colors.fin;
     ctx.fill();
+    if (L > 60 && !opts.silhouette) {
+      finRays(ctx, -L / 2 + L * 0.16, wag, L, family);
+      tailPath(ctx, family, L, wag);
+    }
+    ctx.lineWidth = Math.max(1.2, L / 90);
+    ctx.strokeStyle = OUTLINE;
     ctx.stroke();
   }
   finPaths(ctx, family, L, wag, colors);
@@ -227,7 +251,18 @@ export function drawFish(ctx, species, x, y, len, dir, wag, opts = {}) {
   ctx.beginPath();
   ctx.arc(L * 0.42, 0, h * 0.75, Math.PI * 0.72, Math.PI * 1.28);
   ctx.stroke();
+  // Lateral line, gill to tail.
+  if (L > 50 && family !== 'puffer') {
+    ctx.strokeStyle = 'rgba(255,255,255,0.35)';
+    ctx.setLineDash([Math.max(2, L / 60), Math.max(2, L / 70)]);
+    ctx.beginPath();
+    ctx.moveTo(L * 0.3, -h * 0.25);
+    ctx.quadraticCurveTo(0, -h * 0.42, -L * 0.32, -h * 0.05);
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
   ctx.restore();
+  bodyPath(ctx, family, L, wag);
   ctx.lineWidth = Math.max(1.2, L / 90);
   ctx.strokeStyle = OUTLINE;
   ctx.stroke();
