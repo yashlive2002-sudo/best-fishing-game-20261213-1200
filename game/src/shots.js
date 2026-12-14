@@ -73,13 +73,15 @@ function seaAt(game, spot, depth, rng) {
   }
 }
 
-export function stageShot(name, seed) {
+export function stageShot(name, seed, heroPick = -1) {
   const rng = makeRng(seed);
   const game = makeGame(newProfile(), seed);
   game.time = 12.5;
   history(game, rng);
   todaysClimb(game);
-  const hero = inSpot(12, 6).find((s) => s.depthMin <= 640 && s.depthMax >= 640) ?? inSpot(12, 6)[0];
+  // The fish on the line in the cover: a link-6 Glimmer Deep rockfish at 640 m (?hero=<n> picks another).
+  const heroes = inSpot(12, 6);
+  const hero = heroes[heroPick >= 0 ? heroPick : 4] ?? heroes[0];
   if (name === 'title') {
     game.screen = 'title';
     return game;

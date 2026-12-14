@@ -11,7 +11,9 @@
 - **A fight you read:** the fish runs left or right, head-shakes or tires, with the next move shown just before it comes. Hold to reel, lean the rod against the run (A/D or the mouse), ease off on shakes, reel hard when it tires. `TENSION 78%` in the green band; over 100% for half a second and the line snaps; slack too long and it spits the hook.
 - **Spots and times that matter:** 16 spots from Willow Pier (0-30 m) to Lord's Hollow (800-1,000 m), each with 8 species in their own depth bands and feeding hours (dawn, day, dusk, night). Deep water folds on screen so the boat stays in view while the hook is at 640 m.
 - **Gear that changes the cast:** 12 rods set how deep the line reaches and how much pull it holds; 24 shop baits differ in sink speed, scent, glow (for the deep) and dawn/dusk bonus.
-- **What the day was worth:** every catch lands with a headline (`HALO GULPER 132 cm = +1,395 coins · LINK 6`), the day ends at 21:00 in a catch log (`THE DAY WAS WORTH 3,380 coins`) beside the harbor shop.
+- **The stakes, before you land it:** `LAND IT = +1,270 coins · LINK 6 of 7 → then live bait for 4 link-7 fish here, BOSS Glimmer King too`.
+- **What the day was worth:** every catch lands with a headline (`ABYSS ROCKFISH 172 cm = +1,270 coins · LINK 6`) on a measuring tape, and the day ends at 21:00 in a catch log with coins by food-chain link (`THE DAY WAS WORTH 3,255 coins`) beside the harbor shop.
+- **Out of the water:** the bait bucket, the fight gauge and the quests sit on a wooden sidebar, the toasts hang in the sky, so the water shows only fish, line and the sea floor.
 - **Size:** 128 species, 6 size grades each (768 fish forms), 9 bosses, 40 quests, a codex and a sea chart. Saved in the browser.
 
 Controls: 1 2 3 pick bait (Tab for more) · SPACE / hold mouse cast, sink, strike and reel · A D lean · W raise · R reel in · M sea chart · C codex · L end the day · X mute.

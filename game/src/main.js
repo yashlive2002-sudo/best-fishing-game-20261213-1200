@@ -226,7 +226,7 @@ function announce(game) {
 const params = new URLSearchParams(location.search);
 const shot = params.get('shot');
 if (shot) {
-  const game = stageShot(shot, Number(params.get('seed') ?? 1));
+  const game = stageShot(shot, Number(params.get('seed') ?? 1), Number(params.get('hero') ?? -1));
   refreshChoices(game);
   render(game);
   document.body.dataset.ready = 'yes';

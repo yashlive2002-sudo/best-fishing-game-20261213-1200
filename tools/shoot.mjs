@@ -64,7 +64,7 @@ try {
   await call('Runtime.enable');
   await call('Emulation.setDeviceMetricsOverride', { width: 1280, height: 800, deviceScaleFactor: 1, mobile: false });
   mkdirSync(outDir, { recursive: true });
-  const shots = JSON.parse(readFileSync(join(root, 'shots.json'), 'utf8')).filter((s) => !only || s.name.includes(only));
+  const shots = JSON.parse(readFileSync(join(root, opt('--shots', 'shots.json')), 'utf8')).filter((s) => !only || s.name.includes(only));
   for (const shot of shots) {
     errors.length = 0;
     await call('Page.navigate', { url: `http://127.0.0.1:${PORT}/${shot.query}` });
